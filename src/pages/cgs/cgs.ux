@@ -1,0 +1,962 @@
+<template>
+    <div class="page">
+        <img class="bcg" src="/common/bg2_blur.jpg"></img>
+        <img class="bt" src="/common/bt.png"></img>
+        <img class="hd" src="/common/hd.png"></img>
+        
+        <!-- 主菜单 -->
+        <div class="page2" if="{{jump === true}}">
+            <div class="header">
+                <text class="title">鉴赏模式</text>
+            </div>
+            <div class="content" onclick="showcg">
+                <text class="mid">CG鉴赏</text>
+            </div>
+            <div class="content" onclick="showlh">
+                <text class="mid">立绘鉴赏</text>
+            </div>
+            <div class="content" onclick="loadStart(38344)">
+                <text class="mid">追加剧情</text>
+            </div>
+        </div>
+        
+        <!-- CG鉴赏页面 -->
+        <div class="page2" if="{{cgshow === true}}" >
+            <image class="cgimg" src="{{currentCG}}" onclick="hidcgui"></image>
+            <img class="bt" src="/common/bt.png" if="{{cguishow}}"></img>
+            <img class="hd" src="/common/hd.png" if="{{cguishow}}"></img>
+            <div class="header">
+                <text class="title" if="{{cguishow}}">CG鉴赏</text>
+            </div>
+            
+            <div class="info-container" >
+                <text class="info-text" if="{{cguishow}}">{{cgIndex + 1}}/{{cgList.length}}</text>
+            </div>
+            
+            <img class="last-btn" src="/common/back.png"  if="{{cguishow}}" onclick="lastcg"></img>
+            <img class="enter-btn" src="/common/go.png"  if="{{cguishow}}" onclick="entercg"></img>
+        </div>
+        
+        <!-- 立绘鉴赏页面 -->
+        <div class="page2" if="{{lhshow === true}}">
+            <image class="backgroundimg" src="{{currentBg}}" onclick="hidlhch"></image>
+            <image class="character" src="{{currentChar}}" onclick="hidlhui" if="{{lhchshow}}"></image>
+            <img class="bt" src="/common/bt.png" if="{{lhuishow}}"></img>
+            <img class="hd" src="/common/hd.png" if="{{lhuishow}}"></img>
+            <div class="header">
+                <text class="title" if="{{lhuishow}}">立绘鉴赏</text>
+            </div>
+            <div class="info-container" if="{{lhuishow}}">
+                <text class="info-text" if="{{lhuishow}}">背景: {{bgIndex + 1}}/{{backgroundList.length}}</text>
+                <text class="info-text" if="{{lhuishow}}">角色: {{charIndex + 1}}/{{characterList.length}}</text>
+            </div>
+            <img class="last-btn1" src="/common/back.png" onclick="lastcgb" if="{{lhuishow}}"></img>
+            <img class="enter-btn1" src="/common/go.png" onclick="entercgb" if="{{lhuishow}}"></img>
+            <img class="last-btn" src="/common/back.png" onclick="lastlh" if="{{lhuishow}}"></img>
+            <img class="enter-btn" src="/common/go.png" onclick="enterlh" if="{{lhuishow}}"></img>
+        </div>
+        
+        <!-- 场景鉴赏页面 -->
+        <div class="page2" if="{{sceneshow === true}}">
+            <img class="bt" src="/common/bt.png"></img>
+            <img class="hd" src="/common/hd.png"></img>
+            <div class="header">
+                <text class="title">场景鉴赏</text>
+            </div>
+            <img class="last-btn" src="/common/back.png" onclick="lastsc"></img>
+            <img class="enter-btn" src="/common/go.png" onclick="entersc"></img>
+            <div class="startBtn">
+                <text class="startText" onclick="loadStart()">开始</text>
+            </div>
+        </div>
+        
+        <img class="back-btn" src="/common/back.png" onclick="back" if="{{jump || lhuishow && cguishow}}"></img>
+    </div>
+</template>
+
+<script>
+import router from '@system.router'
+import storage from '@system.storage' 
+
+export default {
+    data: {
+        // 页面显示控制
+        jump: true,
+        cgshow: false,
+        lhshow: false,
+        sceneshow: false,
+        
+        // CG鉴赏相关 - 硬编码列表
+        cgList: [
+    "/common/bcgi/CG10_1.jpg",
+    "/common/bcgi/CG10_1_.jpg",
+    "/common/bcgi/CG10_2.jpg",
+    "/common/bcgi/CG10_2_.jpg",
+    "/common/bcgi/CG10_3.jpg",
+    "/common/bcgi/CG10_3_.jpg",
+    "/common/bcgi/CG11_1.jpg",
+    "/common/bcgi/CG11_2.jpg",
+    "/common/bcgi/CG11_3.jpg",
+    "/common/bcgi/CG11_4.jpg",
+    "/common/bcgi/CG11_5.jpg",
+    "/common/bcgi/CG12_1.jpg",
+    "/common/bcgi/CG12_2.jpg",
+    "/common/bcgi/CG12_3.jpg",
+    "/common/bcgi/CG12_4.jpg",
+    "/common/bcgi/CG12_5.jpg",
+    "/common/bcgi/CG13_1.jpg",
+    "/common/bcgi/CG13_2.jpg",
+    "/common/bcgi/CG14_1.jpg",
+    "/common/bcgi/CG14_2.jpg",
+    "/common/bcgi/CG14_3.jpg",
+    "/common/bcgi/CG14_4.jpg",
+    "/common/bcgi/CG14_5.jpg",
+    "/common/bcgi/CG15_1.jpg",
+    "/common/bcgi/CG15_1_.jpg",
+    "/common/bcgi/CG15_2.jpg",
+    "/common/bcgi/CG15_2_.jpg",
+    "/common/bcgi/CG15_3.jpg",
+    "/common/bcgi/CG15_3_.jpg",
+    "/common/bcgi/CG15_4.jpg",
+    "/common/bcgi/CG15_4_.jpg",
+    "/common/bcgi/CG16_1.jpg",
+    "/common/bcgi/CG16_2.jpg",
+    "/common/bcgi/CG16_3.jpg",
+    "/common/bcgi/CG16_4.jpg",
+    "/common/bcgi/CG17_1.jpg",
+    "/common/bcgi/CG17_1_.jpg",
+    "/common/bcgi/CG17_2.jpg",
+    "/common/bcgi/CG17_2_.jpg",
+    "/common/bcgi/CG17_3.jpg",
+    "/common/bcgi/CG17_3_.jpg",
+    "/common/bcgi/CG18_1.jpg",
+    "/common/bcgi/CG18_2.jpg",
+    "/common/bcgi/CG18_3.jpg",
+    "/common/bcgi/CG19_1.jpg",
+    "/common/bcgi/CG19_2.jpg",
+    "/common/bcgi/CG1_1.jpg",
+    "/common/bcgi/CG1_2.jpg",
+    "/common/bcgi/CG1_3.jpg",
+    "/common/bcgi/CG20_1.jpg",
+    "/common/bcgi/CG20_2.jpg",
+    "/common/bcgi/CG20_3.jpg",
+    "/common/bcgi/CG20_4.jpg",
+    "/common/bcgi/CG21_1_1.jpg",
+    "/common/bcgi/CG21_1_2.jpg",
+    "/common/bcgi/CG21_2_3.jpg",
+    "/common/bcgi/CG22_1_1.jpg",
+    "/common/bcgi/CG22_1_2.jpg",
+    "/common/bcgi/CG23_1_1.jpg",
+    "/common/bcgi/CG23_4_2.jpg",
+    "/common/bcgi/CG24_1.jpg",
+    "/common/bcgi/CG24_2.jpg",
+    "/common/bcgi/CG24_3.jpg",
+    "/common/bcgi/CG25_0_1.jpg",
+    "/common/bcgi/CG25_0_2.jpg",
+    "/common/bcgi/CG25_1_3.jpg",
+    "/common/bcgi/CG26_1_1.jpg",
+    "/common/bcgi/CG26_3_2.jpg",
+    "/common/bcgi/CG27_1.jpg",
+    "/common/bcgi/CG27_2.jpg",
+    "/common/bcgi/CG27_3.jpg",
+    "/common/bcgi/CG27_4.jpg",
+    "/common/bcgi/CG28_0_0.jpg",
+    "/common/bcgi/CG28_0_1.jpg",
+    "/common/bcgi/CG28_0_2.jpg",
+    "/common/bcgi/CG29_1.jpg",
+    "/common/bcgi/CG29_2.jpg",
+    "/common/bcgi/CG29_3.jpg",
+    "/common/bcgi/CG2_1.jpg",
+    "/common/bcgi/CG2_1_.jpg",
+    "/common/bcgi/CG2_2.jpg",
+    "/common/bcgi/CG2_2_.jpg",
+    "/common/bcgi/CG2_3.jpg",
+    "/common/bcgi/CG2_3_ .jpg",
+    "/common/bcgi/CG30_0.jpg",
+    "/common/bcgi/CG30_0_.jpg",
+    "/common/bcgi/CG30_1.jpg",
+    "/common/bcgi/CG30_1_.jpg",
+    "/common/bcgi/CG30_2.jpg",
+    "/common/bcgi/CG30_2_.jpg",
+    "/common/bcgi/CG30_3.jpg",
+    "/common/bcgi/CG30_3_.jpg",
+    "/common/bcgi/CG30_4.jpg",
+    "/common/bcgi/CG30_4_.jpg",
+    "/common/bcgi/CG30_5.jpg",
+    "/common/bcgi/CG30_5_.jpg",
+    "/common/bcgi/CG31_1.jpg",
+    "/common/bcgi/CG31_2.jpg",
+    "/common/bcgi/CG31_3.jpg",
+    "/common/bcgi/CG31_4.jpg",
+    "/common/bcgi/CG32_1.jpg",
+    "/common/bcgi/CG32_1_.jpg",
+    "/common/bcgi/CG32_2.jpg",
+    "/common/bcgi/CG32_2_.jpg",
+    "/common/bcgi/CG32_3.jpg",
+    "/common/bcgi/CG32_3_.jpg",
+    "/common/bcgi/CG33_1.jpg",
+    "/common/bcgi/CG33_2.jpg",
+    "/common/bcgi/CG33_3.jpg",
+    "/common/bcgi/CG33_4.jpg",
+    "/common/bcgi/CG34_1.jpg",
+    "/common/bcgi/CG34_2.jpg",
+    "/common/bcgi/CG34_3.jpg",
+    "/common/bcgi/CG35_1_1.jpg",
+    "/common/bcgi/CG35_2_2.jpg",
+    "/common/bcgi/CG36_1.jpg",
+    "/common/bcgi/CG36_2_1.jpg",
+    "/common/bcgi/CG36_2_2.jpg",
+    "/common/bcgi/CG37_1_1.jpg",
+    "/common/bcgi/CG37_2_2.jpg",
+    "/common/bcgi/CG38_1_1.jpg",
+    "/common/bcgi/CG38_2_2.jpg",
+    "/common/bcgi/CG39_0_1.jpg",
+    "/common/bcgi/CG39_1_2.jpg",
+    "/common/bcgi/CG3_1.jpg",
+    "/common/bcgi/CG3_2.jpg",
+    "/common/bcgi/CG3_3.jpg",
+    "/common/bcgi/CG3_4.jpg",
+    "/common/bcgi/CG40_0_1.jpg",
+    "/common/bcgi/CG40_3_2.jpg",
+    "/common/bcgi/CG41_1.jpg",
+    "/common/bcgi/CG41_2.jpg",
+    "/common/bcgi/CG41_3.jpg",
+    "/common/bcgi/CG42_0_0.jpg",
+    "/common/bcgi/CG42_0_1.jpg",
+    "/common/bcgi/CG42_2_2.jpg",
+    "/common/bcgi/CG42_白黒.jpg",
+    "/common/bcgi/CG43_1_1.jpg",
+    "/common/bcgi/CG43_1_2.jpg",
+    "/common/bcgi/CG44_1.jpg",
+    "/common/bcgi/CG44_2.jpg",
+    "/common/bcgi/CG44_3.jpg",
+    "/common/bcgi/CG44_4.jpg",
+    "/common/bcgi/CG45_1.jpg",
+    "/common/bcgi/CG45_2.jpg",
+    "/common/bcgi/CG45_3.jpg",
+    "/common/bcgi/CG45_4.jpg",
+    "/common/bcgi/CG46_1.jpg",
+    "/common/bcgi/CG46_2.jpg",
+    "/common/bcgi/CG46_3.jpg",
+    "/common/bcgi/CG46_4.jpg",
+    "/common/bcgi/CG46_5.jpg",
+    "/common/bcgi/CG47_0.jpg",
+    "/common/bcgi/CG47_1.jpg",
+    "/common/bcgi/CG47_2.jpg",
+    "/common/bcgi/CG47_3.jpg",
+    "/common/bcgi/CG47_4.jpg",
+    "/common/bcgi/CG48_0.jpg",
+    "/common/bcgi/CG48_1.jpg",
+    "/common/bcgi/CG48_2.jpg",
+    "/common/bcgi/CG48_3.jpg",
+    "/common/bcgi/CG49_1.jpg",
+    "/common/bcgi/CG49_2.jpg",
+    "/common/bcgi/CG49_3.jpg",
+    "/common/bcgi/CG49_4.jpg",
+    "/common/bcgi/CG49_5.jpg",
+    "/common/bcgi/CG4_1.jpg",
+    "/common/bcgi/CG4_1_.jpg",
+    "/common/bcgi/CG4_2.jpg",
+    "/common/bcgi/CG4_2_.jpg",
+    "/common/bcgi/CG4_3.jpg",
+    "/common/bcgi/CG4_3_.jpg",
+    "/common/bcgi/CG4_4.jpg",
+    "/common/bcgi/CG4_4_.jpg",
+    "/common/bcgi/CG50_0.jpg",
+    "/common/bcgi/CG50_1.jpg",
+    "/common/bcgi/CG50_2.jpg",
+    "/common/bcgi/CG50_3.jpg",
+    "/common/bcgi/CG50_4.jpg",
+    "/common/bcgi/CG51_0.jpg",
+    "/common/bcgi/CG51_1.jpg",
+    "/common/bcgi/CG51_2.jpg",
+    "/common/bcgi/CG51_3.jpg",
+    "/common/bcgi/CG51_4.jpg",
+    "/common/bcgi/CG52_0.jpg",
+    "/common/bcgi/CG52_1.jpg",
+    "/common/bcgi/CG52_2.jpg",
+    "/common/bcgi/CG52_3.jpg",
+    "/common/bcgi/CG53_0.jpg",
+    "/common/bcgi/CG53_1.jpg",
+    "/common/bcgi/CG53_2.jpg",
+    "/common/bcgi/CG54_1.jpg",
+    "/common/bcgi/CG54_2.jpg",
+    "/common/bcgi/CG54_3.jpg",
+    "/common/bcgi/CG54_4.jpg",
+    "/common/bcgi/CG55_0.jpg",
+    "/common/bcgi/CG55_1.jpg",
+    "/common/bcgi/CG55_2.jpg",
+    "/common/bcgi/CG55_2_白黒.jpg",
+    "/common/bcgi/CG55_3.jpg",
+    "/common/bcgi/CG55_3_白黒.jpg",
+    "/common/bcgi/CG55_4.jpg",
+    "/common/bcgi/CG56_1.jpg",
+    "/common/bcgi/CG56_2.jpg",
+    "/common/bcgi/CG56_3.jpg",
+    "/common/bcgi/CG57_0.jpg",
+    "/common/bcgi/CG57_1.jpg",
+    "/common/bcgi/CG57_2.jpg",
+    "/common/bcgi/CG58_1.jpg",
+    "/common/bcgi/CG58_2.jpg",
+    "/common/bcgi/CG58_3.jpg",
+    "/common/bcgi/CG58_4.jpg",
+    "/common/bcgi/CG58_5.jpg",
+    "/common/bcgi/CG59_1.jpg",
+    "/common/bcgi/CG59_2.jpg",
+    "/common/bcgi/CG59_3.jpg",
+    "/common/bcgi/CG59_4.jpg",
+    "/common/bcgi/CG59_5.jpg",
+    "/common/bcgi/CG5_1.jpg",
+    "/common/bcgi/CG5_1_.jpg",
+    "/common/bcgi/CG5_2.jpg",
+    "/common/bcgi/CG5_2_.jpg",
+    "/common/bcgi/CG5_3.jpg",
+    "/common/bcgi/CG5_3_.jpg",
+    "/common/bcgi/CG5_4.jpg",
+    "/common/bcgi/CG5_4_.jpg",
+    "/common/bcgi/CG5_5.jpg",
+    "/common/bcgi/CG5_5_.jpg",
+    "/common/bcgi/CG5_6.jpg",
+    "/common/bcgi/CG5_6_.jpg",
+    "/common/bcgi/CG60_1.jpg",
+    "/common/bcgi/CG60_2.jpg",
+    "/common/bcgi/CG61_1.jpg",
+    "/common/bcgi/CG61_2.jpg",
+    "/common/bcgi/CG61_3.jpg",
+    "/common/bcgi/CG61_4.jpg",
+    "/common/bcgi/CG62_1.jpg",
+    "/common/bcgi/CG62_2.jpg",
+    "/common/bcgi/CG62_3.jpg",
+    "/common/bcgi/CG63_1.jpg",
+    "/common/bcgi/CG63_2.jpg",
+    "/common/bcgi/CG63_3.jpg",
+    "/common/bcgi/CG63_4.jpg",
+    "/common/bcgi/CG63_5.jpg",
+    "/common/bcgi/CG63_6.jpg",
+    "/common/bcgi/CG64_0.jpg",
+    "/common/bcgi/CG64_1.jpg",
+    "/common/bcgi/CG64_2.jpg",
+    "/common/bcgi/CG64_3.jpg",
+    "/common/bcgi/CG64_4.jpg",
+    "/common/bcgi/CG64_5.jpg",
+    "/common/bcgi/CG65_0.jpg",
+    "/common/bcgi/CG65_1.jpg",
+    "/common/bcgi/CG65_2.jpg",
+    "/common/bcgi/CG65_3.jpg",
+    "/common/bcgi/CG65_4.jpg",
+    "/common/bcgi/CG65_5.jpg",
+    "/common/bcgi/CG66_0.jpg",
+    "/common/bcgi/CG66_1.jpg",
+    "/common/bcgi/CG66_2.jpg",
+    "/common/bcgi/CG66_3.jpg",
+    "/common/bcgi/CG66_3_白黒.jpg",
+    "/common/bcgi/CG67_0.jpg",
+    "/common/bcgi/CG67_1.jpg",
+    "/common/bcgi/CG67_2.jpg",
+    "/common/bcgi/CG67_3.jpg",
+    "/common/bcgi/CG68_1.jpg",
+    "/common/bcgi/CG68_2.jpg",
+    "/common/bcgi/CG68_3.jpg",
+    "/common/bcgi/CG68_4.jpg",
+    "/common/bcgi/CG68_5.jpg",
+    "/common/bcgi/CG68_6.jpg",
+    "/common/bcgi/CG69_0_0.jpg",
+    "/common/bcgi/CG69_0_1.jpg",
+    "/common/bcgi/CG69_1_2.jpg",
+    "/common/bcgi/CG69_3_3.jpg",
+    "/common/bcgi/CG69_4_4.jpg",
+    "/common/bcgi/CG6_1.jpg",
+    "/common/bcgi/CG6_2.jpg",
+    "/common/bcgi/CG6_3.jpg",
+    "/common/bcgi/CG6_4.jpg",
+    "/common/bcgi/CG70_0_1.jpg",
+    "/common/bcgi/CG70_5_2.jpg",
+    "/common/bcgi/CG71_0_1.jpg",
+    "/common/bcgi/CG71_4_2.jpg",
+    "/common/bcgi/CG72_0.jpg",
+    "/common/bcgi/CG72_1.jpg",
+    "/common/bcgi/CG72_2.jpg",
+    "/common/bcgi/CG72_3.jpg",
+    "/common/bcgi/CG72_4.jpg",
+    "/common/bcgi/CG73_0_1.jpg",
+    "/common/bcgi/CG73_2_2.jpg",
+    "/common/bcgi/CG74_1_1.jpg",
+    "/common/bcgi/CG74_3_2.jpg",
+    "/common/bcgi/CG75_0_1.jpg",
+    "/common/bcgi/CG75_1_2.jpg",
+    "/common/bcgi/CG75_1_3.jpg",
+    "/common/bcgi/CG76_0_1.jpg",
+    "/common/bcgi/CG76_4_2.jpg",
+    "/common/bcgi/CG77_0_1.jpg",
+    "/common/bcgi/CG77_0_2.jpg",
+    "/common/bcgi/CG78_0_1.jpg",
+    "/common/bcgi/CG78_1_2.jpg",
+    "/common/bcgi/CG79_0_1.jpg",
+    "/common/bcgi/CG79_5_2.jpg",
+    "/common/bcgi/CG7_1.jpg",
+    "/common/bcgi/CG7_1_.jpg",
+    "/common/bcgi/CG7_2.jpg",
+    "/common/bcgi/CG7_2_.jpg",
+    "/common/bcgi/CG7_3.jpg",
+    "/common/bcgi/CG7_3_.jpg",
+    "/common/bcgi/CG80_0_1.jpg",
+    "/common/bcgi/CG80_4_2.jpg",
+    "/common/bcgi/CG8_1.jpg",
+    "/common/bcgi/CG8_1_.jpg",
+    "/common/bcgi/CG8_2.jpg",
+    "/common/bcgi/CG8_2_.jpg",
+    "/common/bcgi/CG8_3.jpg",
+    "/common/bcgi/CG8_3_.jpg",
+    "/common/bcgi/CG8_4.jpg",
+    "/common/bcgi/CG8_4_.jpg",
+    "/common/bcgi/CG9_1.jpg",
+    "/common/bcgi/CG9_2.jpg",
+    "/common/bcgi/CG9_2白黒.jpg",
+    "/common/bcgi/CG9_3.jpg",
+    "/common/bcgi/CG9_3白黒.jpg",
+        ],
+        cgIndex: 0,
+        currentCG: '',
+        
+        // 立绘鉴赏相关 - 硬编码列表
+        characterList: [
+    "/common/cimg/chrysoA_c.png",
+    "/common/cimg/chrysoA_f.png",
+    "/common/cimg/chrysoA_g.png",
+    "/common/cimg/chrysoA_i.png",
+    "/common/cimg/chrysoB_d.png",
+    "/common/cimg/chrysoB_i.png",
+    "/common/cimg/chrysoB_j.png",
+    "/common/cimg/chrysoB_k.png",
+    "/common/cimg/kanadeA_a.png",
+    "/common/cimg/kanadeA_c.png",
+    "/common/cimg/kanadeA_h.png",
+    "/common/cimg/kanadeA_l.png",
+    "/common/cimg/kanadeB_f.png",
+    "/common/cimg/kanadeB_g.png",
+    "/common/cimg/kanadeB_i.png",
+    "/common/cimg/kanadeB_j.png",
+    "/common/cimg/kanataA_ab.png",
+    "/common/cimg/kanataA_ae.png",
+    "/common/cimg/kanataA_ag.png",
+    "/common/cimg/kanataA_al.png",
+    "/common/cimg/kanataA_bh.png",
+    "/common/cimg/kanataA_bi.png",
+    "/common/cimg/kanataA_bk.png",
+    "/common/cimg/kanataA_bo.png",
+    "/common/cimg/kanataB_aa.png",
+    "/common/cimg/kanataB_ab.png",
+    "/common/cimg/kanataB_ah.png",
+    "/common/cimg/kanataB_ak.png",
+    "/common/cimg/kanataB_bb.png",
+    "/common/cimg/kanataB_bi.png",
+    "/common/cimg/kanataB_bj.png",
+    "/common/cimg/kanataB_bl.png",
+    "/common/cimg/kisakiA_ac.png",
+    "/common/cimg/kisakiA_ag.png",
+    "/common/cimg/kisakiA_ah.png",
+    "/common/cimg/kisakiA_ak.png",
+    "/common/cimg/kisakiA_ba.png",
+    "/common/cimg/kisakiA_bg.png",
+    "/common/cimg/kisakiA_bi.png",
+    "/common/cimg/kisakiA_bk.png",
+    "/common/cimg/kisakiB_ab.png",
+    "/common/cimg/kisakiB_ag.png",
+    "/common/cimg/kisakiB_ai.png",
+    "/common/cimg/kisakiB_al.png",
+    "/common/cimg/kisakiB_bb.png",
+    "/common/cimg/kisakiB_be.png",
+    "/common/cimg/kisakiB_bg.png",
+    "/common/cimg/kisakiB_bl.png",
+    "/common/cimg/misakiA_c.png",
+    "/common/cimg/misakiA_i.png",
+    "/common/cimg/misakiA_j.png",
+    "/common/cimg/misakiA_k.png",
+    "/common/cimg/misakiB_a.png",
+    "/common/cimg/misakiB_g.png",
+    "/common/cimg/misakiB_j.png",
+    "/common/cimg/misakiB_k.png",
+    "/common/cimg/nagisaA_b.png",
+    "/common/cimg/nagisaA_d.png",
+    "/common/cimg/nagisaA_j.png",
+    "/common/cimg/nagisaA_k.png",
+    "/common/cimg/nagisaB_c.png",
+    "/common/cimg/nagisaB_d.png",
+    "/common/cimg/nagisaB_e.png",
+    "/common/cimg/nagisaB_i.png",
+    "/common/cimg/rioA_aa.png",
+    "/common/cimg/rioA_af.png",
+    "/common/cimg/rioA_al.png",
+    "/common/cimg/rioA_am.png",
+    "/common/cimg/rioA_ba.png",
+    "/common/cimg/rioA_bf.png",
+    "/common/cimg/rioA_bh.png",
+    "/common/cimg/rioA_bj.png",
+    "/common/cimg/rioB_aa.png",
+    "/common/cimg/rioB_ae.png",
+    "/common/cimg/rioB_al.png",
+    "/common/cimg/rioB_am.png",
+    "/common/cimg/rioB_ba.png",
+    "/common/cimg/rioB_bf.png",
+    "/common/cimg/rioB_bi.png",
+    "/common/cimg/rioB_bl.png",
+    "/common/cimg/yamikoA_a.png",
+    "/common/cimg/yamikoA_d.png",
+    "/common/cimg/yamikoA_f.png",
+    "/common/cimg/yamikoA_i.png",
+    "/common/cimg/yamikoB_a.png",
+    "/common/cimg/yamikoB_b.png",
+    "/common/cimg/yamikoB_j.png",
+    "/common/cimg/yamikoB_k.png",
+    "/common/cimg/yorukoA_aa.png",
+    "/common/cimg/yorukoA_aj.png",
+    "/common/cimg/yorukoA_ak.png",
+    "/common/cimg/yorukoA_ap.png",
+    "/common/cimg/yorukoA_ba.png",
+    "/common/cimg/yorukoA_bb.png",
+    "/common/cimg/yorukoA_bc.png",
+    "/common/cimg/yorukoA_bn.png",
+    "/common/cimg/yorukoB_ab.png",
+    "/common/cimg/yorukoB_ac.png",
+    "/common/cimg/yorukoB_ai.png",
+    "/common/cimg/yorukoB_aj.png",
+    "/common/cimg/yorukoB_bb.png",
+    "/common/cimg/yorukoB_bc.png",
+    "/common/cimg/yorukoB_bf.png",
+    "/common/cimg/yorukoB_bg.png"
+        ],
+        charIndex: 0,
+        currentChar: '/common/cimg/na01_1.png',
+        
+        backgroundList: [
+    "/common/bcgi/図書館_正面大広間.jpg",
+    "/common/bcgi/図書館前_門前.jpg",
+    "/common/bcgi/図書館前_門前_差分（夕方）.jpg",
+    "/common/bcgi/図書館１階_広間.jpg",
+    "/common/bcgi/図書館１階_広間_白黒.jpg",
+    "/common/bcgi/図書館１階_食堂.jpg",
+    "/common/bcgi/図書館１階_食堂_白黒.jpg",
+    "/common/bcgi/図書館２階_妹の部屋.jpg",
+    "/common/bcgi/図書館２階_妹の部屋_白黒.jpg",
+    "/common/bcgi/図書館２階_廊下.jpg",
+    "/common/bcgi/図書館２階_書斎.jpg",
+    "/common/bcgi/図書館２階_書斎_白黒.jpg",
+    "/common/bcgi/図書館２階_自室.jpg",
+    "/common/bcgi/図書館２階_自室_白黒.jpg",
+    "/common/bcgi/図書館２階_隠し書庫.jpg",
+    "/common/bcgi/図書館２階_隠し書庫_白黒.jpg",
+    "/common/bcgi/学園_中庭.jpg",
+    "/common/bcgi/学園_中庭_差分(夕方).jpg",
+    "/common/bcgi/学園_廊下(夜).jpg",
+    "/common/bcgi/学園_廊下.jpg",
+    "/common/bcgi/学園_廊下_差分(夕方).jpg",
+    "/common/bcgi/学園_廊下_差分(夜).jpg",
+    "/common/bcgi/学園_探偵部_部室.jpg",
+    "/common/bcgi/学園_教室.jpg",
+    "/common/bcgi/学園_教室_差分(夕方).jpg",
+    "/common/bcgi/学園_教室_差分(夜).jpg",
+    "/common/bcgi/学園_教室_白黒.jpg",
+    "/common/bcgi/島_坂道.jpg",
+    "/common/bcgi/島_坂道_差分(夕方).jpg",
+    "/common/bcgi/島_坂道_差分(夜).jpg",
+    "/common/bcgi/島_坂道_白黒.jpg",
+    "/common/bcgi/島_学生街.jpg",
+    "/common/bcgi/島_教会.jpg",
+    "/common/bcgi/島_教会_白黒.jpg",
+    "/common/bcgi/島_教会_赤.jpg",
+    "/common/bcgi/島_海岸沿いの道.jpg",
+    "/common/bcgi/島_海岸沿いの道_差分(夕方).jpg",
+    "/common/bcgi/島_海岸沿いの道_差分(夜).jpg",
+    "/common/bcgi/島_海岸沿いの道_白黒.jpg",
+    "/common/bcgi/島_防波堤.jpg",
+    "/common/bcgi/島_防波堤_差分(夕方).jpg",
+    "/common/bcgi/島_防波堤_差分(夜).jpg",
+    "/common/bcgi/暗転.jpg",
+    "/common/bcgi/白.jpg"
+        ],
+        bgIndex: 0,
+        currentBg: '/common/bcgi/空_夕.jpg',
+        
+        // 场景鉴赏相关
+        sceneList: [],
+        sceneIndex: 0,
+        cguishow: true,
+        lhchshow: true,
+        lhuishow: true,
+    },
+    
+    onInit() {
+        console.log('鉴赏页面初始化');
+        this.initImages();
+    },
+    
+    // 初始化图片
+    initImages() {
+        console.log('初始化图片列表...');
+        
+        // 设置默认显示图片
+        if (this.cgList.length > 0) {
+            this.currentCG = this.cgList[0];
+            console.log('设置默认CG:', this.currentCG);
+        } else {
+            console.log('CG列表为空');
+        }
+        
+        if (this.characterList.length > 0) {
+            this.currentChar = this.characterList[0];
+            console.log('设置默认角色立绘:', this.currentChar);
+        }
+        
+        if (this.backgroundList.length > 0) {
+            this.currentBg = this.backgroundList[0];
+            console.log('设置默认背景:', this.currentBg);
+        }
+        
+        console.log('图片初始化完成');
+        console.log('CG数量:', this.cgList.length);
+        console.log('立绘数量:', this.characterList.length);
+        console.log('背景数量:', this.backgroundList.length);
+    },
+    
+    // ================= 页面切换方法 =================
+    hidcgui(){
+        this.cguishow = !this.cguishow;
+    },
+    hidlhch(){
+        this.lhchshow = !this.lhchshow;
+    },
+    hidlhui(){
+        this.lhuishow = !this.lhuishow;
+    },
+    showcg() {
+        this.jump = false;
+        this.cgshow = true;
+        this.lhshow = false;
+        this.sceneshow = false;
+        
+        // 确保有图片显示
+        if (this.cgList.length > 0 && this.cgIndex < this.cgList.length) {
+            this.currentCG = this.cgList[this.cgIndex];
+        }
+        
+        console.log('进入CG鉴赏，当前CG:', this.currentCG);
+    },
+    async loadStart(a) {
+    try {
+        await new Promise((resolve, reject) => {
+            storage.set({
+                key: 'readProgress',
+                value: a.toString(),          // 直接用字符串即可
+                success: resolve,
+                fail: reject
+            });
+        });
+        console.log('进度设置成功');
+        router.push({ uri: 'pages/detail' });
+    } catch (error) {
+        console.error('进度设置失败:', error);
+        // 可考虑提示用户或依然跳转（但此时进度可能未保存）
+        // router.push({ uri: 'pages/detail' }); // 不推荐
+    }
+    },
+    showlh() {
+        this.jump = false;
+        this.cgshow = false;
+        this.lhshow = true;
+        this.sceneshow = false;
+        
+        // 确保有图片显示
+        if (this.characterList.length > 0 && this.charIndex < this.characterList.length) {
+            this.currentChar = this.characterList[this.charIndex];
+        }
+        if (this.backgroundList.length > 0 && this.bgIndex < this.backgroundList.length) {
+            this.currentBg = this.backgroundList[this.bgIndex];
+        }
+        
+        console.log('进入立绘鉴赏，当前角色:', this.currentChar, '背景:', this.currentBg);
+    },
+    
+    showscene() {
+        this.jump = false;
+        this.cgshow = false;
+        this.lhshow = false;
+        this.sceneshow = true;
+        console.log('进入场景鉴赏');
+    },
+    
+    // ================= 图片切换方法 =================
+    
+    // CG上一张
+    lastcg() {
+        if (this.cgList.length === 0) {
+            console.log('CG列表为空，无法切换');
+            return;
+        }
+        
+        this.cgIndex = (this.cgIndex - 1 + this.cgList.length) % this.cgList.length;
+        this.currentCG = this.cgList[this.cgIndex];
+        console.log('切换到CG:', this.cgIndex + 1, '/', this.cgList.length, '路径:', this.currentCG);
+    },
+    
+    // CG下一张
+    entercg() {
+        if (this.cgList.length === 0) {
+            console.log('CG列表为空，无法切换');
+            return;
+        }
+        
+        this.cgIndex = (this.cgIndex + 1) % this.cgList.length;
+        this.currentCG = this.cgList[this.cgIndex];
+        console.log('切换到CG:', this.cgIndex + 1, '/', this.cgList.length, '路径:', this.currentCG);
+    },
+    
+    // 立绘上一个角色
+    lastlh() {
+        if (this.characterList.length === 0) {
+            console.log('角色列表为空，无法切换');
+            return;
+        }
+        
+        this.charIndex = (this.charIndex - 1 + this.characterList.length) % this.characterList.length;
+        this.currentChar = this.characterList[this.charIndex];
+        console.log('切换到立绘:', this.charIndex + 1, '/', this.characterList.length, '路径:', this.currentChar);
+    },
+    
+    // 立绘下一个角色
+    enterlh() {
+        if (this.characterList.length === 0) {
+            console.log('角色列表为空，无法切换');
+            return;
+        }
+        
+        this.charIndex = (this.charIndex + 1) % this.characterList.length;
+        this.currentChar = this.characterList[this.charIndex];
+        console.log('切换到立绘:', this.charIndex + 1, '/', this.characterList.length, '路径:', this.currentChar);
+    },
+    
+    // 背景上一个
+    lastcgb() {
+        if (this.backgroundList.length === 0) {
+            console.log('背景列表为空，无法切换');
+            return;
+        }
+        
+        this.bgIndex = (this.bgIndex - 1 + this.backgroundList.length) % this.backgroundList.length;
+        this.currentBg = this.backgroundList[this.bgIndex];
+        console.log('切换到背景:', this.bgIndex + 1, '/', this.backgroundList.length, '路径:', this.currentBg);
+    },
+    
+    // 背景下一个
+    entercgb() {
+        if (this.backgroundList.length === 0) {
+            console.log('背景列表为空，无法切换');
+            return;
+        }
+        
+        this.bgIndex = (this.bgIndex + 1) % this.backgroundList.length;
+        this.currentBg = this.backgroundList[this.bgIndex];
+        console.log('切换到背景:', this.bgIndex + 1, '/', this.backgroundList.length, '路径:', this.currentBg);
+    },
+    
+    // 返回按钮
+    back() {
+        if (this.jump === true) {
+            router.back({
+                uri: 'pages/more',
+            });
+        } else {
+            this.jump = true;
+            this.cgshow = false;
+            this.lhshow = false;
+            this.sceneshow = false;
+            console.log('返回主菜单');
+        }
+    },
+    
+    // 场景鉴赏相关方法（预留）
+    lastsc() {
+        console.log('上一个场景');
+    },
+    
+    entersc() {
+        console.log('下一个场景');
+    }
+};
+</script>
+
+<style>
+.page {
+    background-color: #bbbbbb;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: center;
+    width: 100%;
+    height: 100%;
+    position: relative;
+}
+.info-container{
+    position: absolute;
+    flex-direction: column;
+    align-items: center;
+    bottom: 20px;
+}
+.page2 {
+    background-color: rgba(187, 187, 187, 0);
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: center;
+    z-index: 1;
+    width: 336px;
+    height: 480px;
+    position: absolute;
+    top: 0;
+    left: 0;
+}
+
+.bcg {
+    position: absolute;
+    width: 336px;
+    height: 480px;
+    top: 0;
+    left: 0;
+    z-index: -1;
+    object-fit: cover;
+}
+
+.cgimg {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    top: 0;
+    left: 0;
+    object-fit: contain;
+    background-color: #000000;
+    z-index: 1;
+}
+
+.character {
+    position: absolute;
+    top: 20px;
+    left: 30px;
+    z-index: 3;
+    transform: scale(0.8);
+}
+
+.backgroundimg {
+    position: absolute;
+    width: 336px;
+    height:480px;
+    top: 0;
+    left: 0;
+    object-fit: cover;
+    z-index: 2;
+}
+
+.info-text {
+    font-size: 16px;
+    color: #c0c0c0;
+    text-align: center;
+}
+
+
+
+.mid {
+    font-size: 35px;
+    color: #000000;
+    font-weight: 800;
+}
+
+.bt {
+    position: absolute;
+    bottom: 0;
+    z-index: 10;
+}
+
+.hd {
+    position: absolute;
+    top: 0;
+    z-index: 10;
+}
+
+.last-btn {
+    position: absolute;
+    left: 15px;
+    bottom: 15px;
+    z-index: 10;
+}
+
+.enter-btn {
+    position: absolute;
+    right: 15px;
+    bottom: 15px;
+    z-index: 10;
+}
+
+.last-btn1 {
+    position: absolute;
+    left: 15px;
+    bottom: 100px;
+    z-index: 10;
+}
+
+.enter-btn1 {
+    position: absolute;
+    right: 15px;
+    bottom: 100px;
+    z-index: 10;
+}
+
+.startBtn {
+    position: absolute;
+    bottom: 15px;
+    padding: 15px 40px;
+    background-color: rgba(255, 255, 255, 0.85);
+    border-radius: 30px;
+    border: 2px solid #ffffff;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    z-index: 10;
+}
+
+.startText {
+    font-size: 28px;
+    color: #333333;
+    font-weight: 600;
+    letter-spacing: 2px;
+}
+
+.header {
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    margin: 20px 0;
+    position: relative;
+    z-index: 10;
+}
+
+.title {
+    font-size: 36px;
+    color: #ebebeb;
+    font-weight: bold;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.7);
+}
+
+.back-btn {
+    position: absolute;
+    left: 15px;
+    top: 15px;
+    z-index: 20;
+}
+
+.content {
+    flex-direction: column;
+    align-items: center;
+    width: 90%;
+    background-color: rgba(255, 255, 255, 0.726);
+    border-radius: 15px;
+    padding: 10px;
+    border: 1px solid #e0e0e0;
+    margin: 15px;
+    z-index: 2;
+}
+</style>
