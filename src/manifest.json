@@ -1,7 +1,7 @@
 {
   "package": "hezd.zsdmfs.xbpro",
   "name": "纸上的魔法使（预览版）",
-  "versionName": "1.0.2",
+  "versionName": "1.0.1",
   "versionCode": 1,
   "minPlatformVersion": 1000,
   "icon": "/common/logo.png",
